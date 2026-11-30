@@ -102,3 +102,32 @@ describe("console method monitoring", function () {
         });
     });
 });
+
+// Jest has no it.fails, and rejects afterAll in a describe block without tests.
+if (it.fails) {
+    describe("restoring after a failing test", function () {
+        const originals = [
+            console.error,
+            console.warn,
+            console.info,
+            console.log,
+            process.stdout.write,
+            process.stderr.write
+        ];
+
+        afterAll(function () {
+            expect([
+                console.error,
+                console.warn,
+                console.info,
+                console.log,
+                process.stdout.write,
+                process.stderr.write
+            ]).toEqual(originals);
+        });
+
+        it.fails?.("should leave console and streams untouched once an un-allowed console.warn fails", function () {
+            console.warn("unexpected warning in a failing test");
+        });
+    });
+}
