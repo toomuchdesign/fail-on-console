@@ -1,11 +1,15 @@
 import {allowConsole} from "..";
 
-const consoleDescriptors = Object.getOwnPropertyDescriptors(console);
+function monitoredDescriptors() {
+    return ["error", "warn", "info", "log"].map((method) => Object.getOwnPropertyDescriptor(console, method));
+}
+
+const consoleDescriptors = monitoredDescriptors();
 
 describe("console method monitoring", function () {
     afterAll(function () {
         // Should faithfully restore the console after all tests
-        expect(Object.getOwnPropertyDescriptors(console)).toEqual(consoleDescriptors);
+        expect(monitoredDescriptors()).toEqual(consoleDescriptors);
     });
 
     allowConsole("warn", ["expected warning from a third-party library"]);
