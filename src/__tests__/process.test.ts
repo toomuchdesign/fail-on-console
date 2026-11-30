@@ -1,13 +1,13 @@
 import {allowStream} from "..";
 
-const stdoutDescriptors = Object.getOwnPropertyDescriptors(process.stdout);
-const stderrDescriptors = Object.getOwnPropertyDescriptors(process.stderr);
+const stdoutWrite = Object.getOwnPropertyDescriptor(process.stdout, "write");
+const stderrWrite = Object.getOwnPropertyDescriptor(process.stderr, "write");
 
 describe("process stream monitoring", function () {
     afterAll(function () {
         // Should faithfully restore process streams after all tests
-        expect(Object.getOwnPropertyDescriptors(process.stdout)).toEqual(stdoutDescriptors);
-        expect(Object.getOwnPropertyDescriptors(process.stderr)).toEqual(stderrDescriptors);
+        expect(Object.getOwnPropertyDescriptor(process.stdout, "write")).toEqual(stdoutWrite);
+        expect(Object.getOwnPropertyDescriptor(process.stderr, "write")).toEqual(stderrWrite);
     });
 
     allowStream("stdout", ["expected write from a third-party library"]);

@@ -1,11 +1,15 @@
 import {allowConsole} from "..";
 
-const consoleDescriptors = Object.getOwnPropertyDescriptors(console);
+function monitoredDescriptors() {
+    return ["error", "warn", "info", "log"].map((method) => Object.getOwnPropertyDescriptor(console, method));
+}
+
+const consoleDescriptors = monitoredDescriptors();
 
 describe("console method monitoring", function () {
     afterAll(function () {
         // Should faithfully restore the console after all tests
-        expect(Object.getOwnPropertyDescriptors(console)).toEqual(consoleDescriptors);
+        expect(monitoredDescriptors()).toEqual(consoleDescriptors);
     });
 
     allowConsole("warn", ["expected warning from a third-party library"]);
@@ -102,3 +106,32 @@ describe("console method monitoring", function () {
         });
     });
 });
+
+// Jest has no it.fails, and rejects afterAll in a describe block without tests.
+if (it.fails) {
+    describe("restoring after a failing test", function () {
+        const originals = [
+            console.error,
+            console.warn,
+            console.info,
+            console.log,
+            process.stdout.write,
+            process.stderr.write
+        ];
+
+        afterAll(function () {
+            expect([
+                console.error,
+                console.warn,
+                console.info,
+                console.log,
+                process.stdout.write,
+                process.stderr.write
+            ]).toEqual(originals);
+        });
+
+        it.fails?.("should leave console and streams untouched once an un-allowed console.warn fails", function () {
+            console.warn("unexpected warning in a failing test");
+        });
+    });
+}

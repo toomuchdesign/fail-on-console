@@ -39,11 +39,13 @@ export function setupConsole({
 
     afterEach(function () {
         currentTestApi.exitTest();
+        // Release before throwing: Vitest and node:test skip the remaining afterEach hooks once one throws.
         captors.forEach((captor) => captor.release());
 
         // Only capture and throw the first error, matching the behavior of the
         // test runner, which stops on the first failed assertion.
         const firstError = currentCalls.first();
+        currentCalls.reset();
 
         if (firstError) {
             throw firstError;
