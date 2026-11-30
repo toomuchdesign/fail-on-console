@@ -44,6 +44,7 @@ export function setupConsole({
         // Only capture and throw the first error, matching the behavior of the
         // test runner, which stops on the first failed assertion.
         const firstError = currentCalls.first();
+        currentCalls.reset();
 
         if (firstError) {
             throw firstError;
